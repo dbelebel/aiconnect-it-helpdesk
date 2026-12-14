@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { articles, searchArticles, SEARCH_TOOL } from './knowledge.mjs';
+test('all articles have distinct IDs and complete bilingual guidance',()=>{assert.equal(new Set(articles.map(a=>a.id)).size,articles.length);for(const a of articles)for(const l of ['en','fr']){assert.ok(a[l].title);assert.ok(a[l].steps.length>=3);assert.ok(a[l].escalate);}});
+test('Outlook query finds email troubleshooting first',()=>assert.equal(searchArticles({query:'Outlook cannot receive email'}).articles[0].id,'IT-001'));
+test('French accent-insensitive phishing search',()=>assert.equal(searchArticles({query:'hameçonnage',language:'fr'}).articles[0].id,'IT-006'));
+test('French MFA results contain French guidance',()=>{const r=searchArticles({query:'MFA',language:'fr'});assert.equal(r.articles[0].id,'IT-002');assert.match(r.articles[0].title,/connexion/);});
+test('unknown query yields no invented article',()=>assert.deepEqual(searchArticles({query:'xylophone'}).articles,[]));
+test('blank, excessive, non-string and invalid language input rejected',()=>{for(const args of [{query:' '},{query:'x'.repeat(301)},{query:4},{query:'wifi',language:'de'},null])assert.ok(searchArticles(args).error);});
+test('results capped and ordered by relevance',()=>{const r=searchArticles({query:'outlook email wifi réseau windows slow google drive'});assert.ok(r.articles.length<=3);assert.equal(r.articles[0].id,'IT-001');});
+test('MCP schema requires query and accepts English and French',()=>{assert.deepEqual(SEARCH_TOOL.inputSchema.required,['query']);assert.deepEqual(SEARCH_TOOL.inputSchema.properties.language.enum,['en','fr']);});
