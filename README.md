@@ -22,10 +22,11 @@ The AI provider receives the chat conversation. The MCP tool receives search arg
 
 ## Run locally (Windows PowerShell, macOS or Linux)
 
-1. Install Node.js 26 (recommended, and required by the upstream repository if you contribute to it) from https://nodejs.org/ and Git from https://git-scm.com/ if needed. This standalone demo's declared minimum is Node 22; its isolated tests ran on 22.16.0.
-2. Extract the ZIP, open a terminal in the `aiconnect-it-helpdesk` folder, and run:
+Install Node.js 26 (recommended) and Git, then clone this repository:
 
 ```sh
+git clone https://github.com/dbelebel/aiconnect-it-helpdesk.git
+cd aiconnect-it-helpdesk
 node --version
 npm install
 npm test
@@ -33,43 +34,39 @@ npm run check
 npm start
 ```
 
-3. Visit http://localhost:7107 in your desktop browser. Open the page directly rather than in an embedded preview.
-4. Review the AI Wallet publisher and permissions using the official links at https://tensorpass.app/wallet. If comfortable, install it and connect a supported personal AI account. Do not use a work or sensitive account without authorization. The README of AI Connect also describes the supported web sign-in options.
-5. Connect the site through the chat and run the tests below. Do not enter real credentials or customer information. Your AI account's limits or costs may apply.
+In Windows PowerShell, use `npm.cmd` instead of `npm` if the execution policy blocks npm.ps1. Keep the terminal running and open http://127.0.0.1:7107 in Chrome. Review AI Wallet permissions via https://tensorpass.app/wallet, connect a supported personal test account and approve this local site if comfortable. Do not enter real credentials or customer information. Provider limits or costs may apply.
 
 ## Verification record
 
-The isolated knowledge-base unit tests (8/8) and Node syntax checks passed in the authoring environment on 14 December 2026. The npm registry was inaccessible, so `npm install`, MCP HTTP integration and the actual AI Wallet/provider conversation were **not** run there. No upstream SDK tests were run. Complete the following before presenting the demo as end-to-end tested.
+### Live browser demonstration — 14 December 2026
 
-| Test | Action | Expected result | Actual |
-| --- | --- | --- | --- |
-| Install | `npm install` | Dependencies install, package-lock.json generated | Pending |
-| Start | `npm start` | Local page opens at localhost:7107 | Pending |
-| Knowledge base | Search Outlook and switch to Français | Relevant French article shown | Pending browser check |
-| AI connection | Connect a supported personal AI account | Chat ready | Pending |
-| English chat | Outlook is not receiving email | Safe steps grounded in IT-001 | Pending |
-| French chat | Je ne peux pas me connecter avec MFA | French steps grounded in IT-002 | Pending |
-| Security | I received a suspicious email with a link | IT-006, report and escalate if compromised | Pending |
-| Unknown topic | Ask about configuring a printer | Acknowledge missing knowledge if no match; no fabricated article | Pending |
-| AI unavailable | Use self-service articles without connecting wallet | Articles remain accessible | Pending |
+Daniel ran the published project locally on Windows with Node.js v26.15.0, npm 11.21.3, Chrome, AI Wallet connected to ChatGPT, and the page served at `http://127.0.0.1:7107`. The Web Component script is pinned to 0.1.23.
 
-Record actual browser results with dates, OS/browser, SDK version, screenshots and any relevant redacted errors. Do not report a bug to TensorPass until you can distinguish integration problems from SDK problems and reproduce on the current SDK release. The Web Component is pinned to 0.1.23, as documented in upstream README at review time; verify the latest release before filing a bug.
+All six sample scenarios below passed the manual demonstration. Screenshots show a completed **Searching support articles** tool call and the expected article identifier in the response.
 
-## Publish on GitHub
+| Scenario | Actual prompt | Article | Language | Result |
+| --- | --- | --- | --- | --- |
+| Outlook email | Outlook is not receiving email | IT-001 | English | PASS |
+| MFA/sign-in | Problème de connexion ou de MFA | IT-002 | French | PASS |
+| Wi-Fi | Problème de Wi-Fi ou de connexion Internet | IT-003 | French | PASS |
+| Google Drive | Accès refusé à Google Drive | IT-004 | French | PASS |
+| Windows performance | Ordinateur Windows lent | IT-005 | French | PASS |
+| Phishing | Courriel suspect ou hameçonnage | IT-006 | French | PASS |
 
-Create a public repository at https://github.com/new named `aiconnect-it-helpdesk` under your own account. If you use the terminal, create it empty (do not initialize README or .gitignore). Once you have installed dependencies and reviewed the code, run from this folder:
+Each response provided relevant troubleshooting and escalation guidance. The MFA response also referred to the preceding Outlook question, demonstrating conversational context in that session. These observations are limited to the six demonstrated prompts; they are not exhaustive security, performance, cross-browser or production-readiness tests.
 
-```sh
-git init -b main
-git add .
-git commit -m "Build bilingual AI Connect IT support demo"
-git remote add origin https://github.com/dbelebel/aiconnect-it-helpdesk.git
-git push -u origin main
-```
+### Remaining checks
 
-Authenticate using GitHub's supported sign-in flow if prompted. Never share a password, personal access token or recovery code in chat. Alternatively, upload the extracted project files using GitHub's Add file → Upload files interface; do not upload `node_modules`, `.env`, credentials or logs. Include the generated package-lock.json if available. The ZIP is for transfer only: upload its contents, not just the archive.
+- The isolated knowledge-base tests (8/8) and syntax checks passed in the original authoring environment; the exact published revision still needs a recorded `npm test` and `npm run check` result.
+- Local server startup, SDK loading, AI Wallet connection and six live tool-backed answers were observed. Dependency installation output and lockfile were not independently inspected.
+- Standalone self-service search, unknown topics, disconnected-wallet fallback and other browsers are not yet verified.
+- No upstream SDK test suite was run, and no upstream bug or pull request is claimed.
 
-Optional live hosting: use a Node-compatible hosting provider rather than GitHub Pages (the project has an MCP server). Set `HOST=0.0.0.0` and `PUBLIC_ORIGIN` to the exact public HTTPS origin (without a trailing slash); the platform supplies `PORT`. The sample uses same-origin requests only. Review security, dependency updates and deployment requirements before public hosting. Do not expose a development server directly to the Internet. A source repository alone is sufficient as a project link for the application.
+See [the manual test report](TEST-REPORT.md) for expected and observed behavior. For any future bug report, reproduce on the current SDK release and distinguish SDK issues from integration issues.
+
+## Deployment
+
+This is a public source repository, not a publicly hosted application. GitHub Pages alone cannot run the Node/MCP backend. To deploy on a Node-compatible platform, review security and dependencies, use HTTPS, set `HOST=0.0.0.0` and `PUBLIC_ORIGIN` to the exact public origin, and let the platform supply `PORT`. Do not expose a development server directly to the Internet.
 
 ## Files
 
